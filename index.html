@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VERTEX — akademia DirectX</title>
+  <meta name="description" content="Naucz się DirectX od podstaw do zaawansowanego renderu: pipeline, shadery HLSL, tekstury, światło, DirectX 12, wydajność i ray tracing. Praktyczne tutoriale po polsku.">
+  <meta name="theme-color" content="#08090d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308090d'/%3E%3Cpath d='M32 9 55 22v22L32 57 9 44V22Z' fill='%234ade80' stroke='%23f4f2ed' stroke-width='2'/%3E%3Cpath d='M32 9v26m0 0L9 22m23 13 23-13M32 35v22' stroke='%2308090d' stroke-width='2' opacity='.45'/%3E%3C/svg%3E">
+</head>
+<body>
+
+  <nav class="site-nav" id="siteNav">
+    <div class="wrap">
+      <a href="index.html" class="logo" aria-label="VERTEX — strona główna">
+        <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>VERTEX<small>akademia grafiki</small></span>
+      </a>
+      <div class="nav-links">
+        <a href="#sciezki">Ścieżki</a>
+        <a href="#program">Program</a>
+        <a href="#metoda">Metoda</a>
+        <a href="#dx12">DirectX 12</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="nav-actions">
+        <a href="platform.html" class="btn btn--ghost btn--sm">Wejdź do platformy</a>
+        <a href="platform.html#/dashboard" class="btn btn--primary btn--sm">Zacznij naukę <span data-icon="arrowRight"></span></a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="eyebrow">Akademia DirectX · po polsku</div>
+        <h1>Od pierwszego trójkąta do <em>gotowego renderu.</em></h1>
+        <p>DirectX od absolutnych podstaw po ray tracing. Pipeline, shadery HLSL, tekstury, światło, DirectX 12, wydajność i DXR — bez kolekcjonowania tutoriali i bez kompilatora w przeglądarce.</p>
+        <div class="hero-actions">
+          <a href="platform.html#/dashboard" class="btn btn--primary">Zacznij za darmo <span data-icon="arrowRight"></span></a>
+          <a href="#program" class="btn btn--ghost">Zobacz program</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>10</strong><span>kursów</span></div>
+          <div><strong>40</strong><span>lekcji</span></div>
+          <div><strong>2</strong><span>ścieżki</span></div>
+          <div><strong>100%</strong><span>po polsku</span></div>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-frame art-frame--back"></div>
+        <div class="art-frame art-frame--mid"></div>
+        <div class="art-canvas">
+          <svg class="scene" viewBox="0 0 720 520" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="bSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0b101a"/>
+                <stop offset="0.6" stop-color="#101724"/>
+                <stop offset="1" stop-color="#07090d"/>
+              </linearGradient>
+              <linearGradient id="bTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#c8ffe4"/>
+                <stop offset="1" stop-color="#34d399"/>
+              </linearGradient>
+              <linearGradient id="bLeft" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#1b4d45"/>
+                <stop offset="1" stop-color="#0b1f1a"/>
+              </linearGradient>
+              <linearGradient id="bRight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#132a2a"/>
+                <stop offset="1" stop-color="#07120f"/>
+              </linearGradient>
+              <radialGradient id="bGlow" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#34d399" stop-opacity="0.42"/>
+                <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="bBlue" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#60a5fa" stop-opacity="0.3"/>
+                <stop offset="1" stop-color="#60a5fa" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="bBlur"><feGaussianBlur stdDeviation="14"/></filter>
+              <filter id="bBlur4"><feGaussianBlur stdDeviation="4"/></filter>
+            </defs>
+
+            <rect width="720" height="520" fill="url(#bSky)"/>
+
+            <!-- grid -->
+            <g stroke="#3a4a66" stroke-width="1" opacity="0.28">
+              <path d="M0 420 H720 M0 450 H720 M0 482 H720"/>
+              <path d="M60 330 H660 M40 365 H680"/>
+              <path d="M110 300 H610 M90 390 H630"/>
+              <path d="M140 420 L70 520 M260 420 L220 520 M380 420 L370 520 M500 420 L520 520 M620 420 L670 520"/>
+            </g>
+
+            <circle cx="360" cy="270" r="260" fill="url(#bGlow)"/>
+            <circle cx="520" cy="320" r="200" fill="url(#bBlue)"/>
+
+            <!-- cube -->
+            <g stroke="#f4f2ed" stroke-width="2" stroke-linejoin="round">
+              <path d="M360 150 L510 228 L360 306 L210 228 Z" fill="url(#bTop)"/>
+              <path d="M210 228 L360 306 L360 470 L210 392 Z" fill="url(#bLeft)"/>
+              <path d="M510 228 L360 306 L360 470 L510 392 Z" fill="url(#bRight)"/>
+            </g>
+            <g stroke="rgba(255,255,255,.28)" stroke-width="1.2" fill="none">
+              <path d="M260 203 L410 281 M310 178 L460 256 M260 330 L260 430 M310 350 L310 455 M410 350 L410 455 M460 330 L460 430"/>
+              <path d="M360 306 L360 470 M210 228 L360 306 M510 228 L360 306"/>
+            </g>
+
+            <!-- rim light -->
+            <path d="M360 150 L510 228 L510 392" stroke="#6ee7b7" stroke-width="5" fill="none" opacity="0.9" filter="url(#bBlur4)"/>
+            <path d="M360 150 L210 228 L210 392" stroke="#60a5fa" stroke-width="4" fill="none" opacity="0.55" filter="url(#bBlur4)"/>
+
+            <!-- shadow -->
+            <ellipse cx="380" cy="482" rx="220" ry="34" fill="#000" opacity="0.5" filter="url(#bBlur)"/>
+
+            <!-- axis gizmo -->
+            <g transform="translate(72,442)" stroke-linecap="round">
+              <circle cx="0" cy="0" r="26" fill="rgba(10,13,20,.8)" stroke="rgba(255,255,255,.18)"/>
+              <path d="M0 0 L20 0" stroke="#ff6b6b" stroke-width="2"/>
+              <path d="M0 0 L-12 14" stroke="#3ddc97" stroke-width="2"/>
+              <path d="M0 0 L0 -20" stroke="#60a5fa" stroke-width="2"/>
+              <text x="24" y="4" fill="#ff9898" font-family="JetBrains Mono, monospace" font-size="9">X</text>
+              <text x="-25" y="24" fill="#8af0c2" font-family="JetBrains Mono, monospace" font-size="9">Y</text>
+              <text x="-3" y="-26" fill="#9cc8ff" font-family="JetBrains Mono, monospace" font-size="9">Z</text>
+            </g>
+
+            <g font-family="JetBrains Mono, monospace" fill="rgba(255,255,255,.42)" font-size="9">
+              <text x="560" y="460">Frame 0187</text>
+              <text x="560" y="476">DX12 · 3.4 ms</text>
+            </g>
+          </svg>
+
+          <div class="canvas-top">
+            <span class="zoom">100%</span>
+            <span class="canvas-doc">frame_0187</span>
+          </div>
+
+          <div class="tool-rail">
+            <span data-icon="mouse"></span>
+            <span data-icon="move"></span>
+            <span class="is-active" data-icon="camera"></span>
+            <span data-icon="sun"></span>
+            <span data-icon="image"></span>
+          </div>
+
+          <div class="layers-panel">
+            <header><span>Frame Debugger</span><i>GPU</i></header>
+            <div class="layer-row"><span class="eye"></span><span class="thumb" style="background:linear-gradient(135deg,#8af0c2,#0f766e)"></span><span class="name">ClearRenderTargetView</span><span class="mode">0.02 ms</span></div>
+            <div class="layer-row is-active"><span class="eye"></span><span class="thumb" style="background:linear-gradient(135deg,#60a5fa,#243654)"></span><span class="name">DrawIndexed(36)</span><span class="mode">1.10 ms</span></div>
+            <div class="layer-row"><span class="eye"></span><span class="thumb" style="background:linear-gradient(135deg,#a78bfa,#18202f)"></span><span class="name">Dispatch(64,1,1)</span><span class="mode">0.84 ms</span></div>
+            <div class="layer-row"><span class="eye"></span><span class="thumb" style="background:linear-gradient(135deg,#3a4a66,#101827)"></span><span class="name">CopyResource</span><span class="mode">0.22 ms</span></div>
+            <div class="layer-row"><span class="eye"></span><span class="thumb" style="background:linear-gradient(135deg,#22d3ee,#1b2030)"></span><span class="name">Present</span><span class="mode">1.20 ms</span></div>
+            <footer><span>5 zdarzeń</span><span>3.4 ms</span></footer>
+          </div>
+        </div>
+        <div class="art-note"><span class="dot"></span><span><strong>40 lekcji</strong> · od trójkąta do DXR</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span><b>DirectX</b> · Pipeline · Vertex Shader · Pixel Shader · HLSL · Rasterizer · Depth Buffer · Swap Chain · Command List · Descriptor Heap · Root Signature · PSO · HDR · PBR · MSAA · Shadow Maps · Compute · Ray Tracing ·</span>
+      <span><b>DirectX</b> · Pipeline · Vertex Shader · Pixel Shader · HLSL · Rasterizer · Depth Buffer · Swap Chain · Command List · Descriptor Heap · Root Signature · PSO · HDR · PBR · MSAA · Shadow Maps · Compute · Ray Tracing ·</span>
+    </div>
+  </div>
+
+  <section class="section" id="sciezki">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom:20px">Dwie ścieżki</div>
+          <h2>Jeden pipeline. Dwie <em>drogi.</em></h2>
+        </div>
+        <p>DirectX 11 to najlepszy start: pokazuje pipeline bez zarządzania pamięcią. DirectX 12 wchodzi tam, gdzie liczy się kontrola, wydajność i ray tracing.</p>
+      </div>
+      <div class="paths-grid" id="pathsGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="program" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom:20px">Program</div>
+          <h2>Dziesięć kursów. <em>Zero lania wody.</em></h2>
+        </div>
+        <p>Każda lekcja to konkretny krok pipeline'u. Kod piszesz i uruchamiasz w Visual Studio — platforma daje teorię, którą od razu wykorzystasz.</p>
+      </div>
+      <div class="course-grid" id="courseGrid"></div>
+    </div>
+  </section>
+
+  <section class="section method-section" id="metoda">
+    <div class="wrap">
+      <div class="method-grid">
+        <div class="method-copy">
+          <div class="eyebrow">Metoda</div>
+          <h2>Uczysz się <em>rozumieniem,</em> nie kopiowaniem.</h2>
+          <p>Zamiast godzin teorii dostajesz krótką dawkę wiedzy, quiz i zadanie do wykonania w Visual Studio. Platforma nie kompiluje kodu — Ty masz pełną kontrolę.</p>
+          <div class="method-steps">
+            <div class="method-step">
+              <div class="step-num">01</div>
+              <div><h4>Czytasz zwięźle</h4><p>Każda lekcja to jedna konkretna umiejętność, fragment kodu i typowe błędy. Bez zbędnej teorii.</p></div>
+            </div>
+            <div class="method-step">
+              <div class="step-num">02</div>
+              <div><h4>Piszesz w Visual Studio</h4><p>Kod z lekcji przenosisz do własnego projektu C++. Kompilujesz, uruchamiasz i debugujesz po swojemu.</p></div>
+            </div>
+            <div class="method-step">
+              <div class="step-num">03</div>
+              <div><h4>Utrwalasz quizem</h4><p>Krótki test sprawdza, czy rozumiesz pojęcia. Postęp, notatki i wyniki zapisują się lokalnie.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pipeline-panel">
+          <div class="pipeline-head"><span class="dot"></span> Pipeline · jedna klatka</div>
+          <div class="pipeline-flow">
+            <div class="pf-stage"><span>01</span><strong>Input Assembler</strong><em>vertex + index</em></div>
+            <div class="pf-stage"><span>02</span><strong>Vertex Shader</strong><em>clip space</em></div>
+            <div class="pf-stage"><span>03</span><strong>Rasterizer</strong><em>fragmenty</em></div>
+            <div class="pf-stage"><span>04</span><strong>Pixel Shader</strong><em>kolor</em></div>
+            <div class="pf-stage"><span>05</span><strong>Output Merger</strong><em>blend + depth</em></div>
+          </div>
+          <div class="pipeline-note"><span>CPU nagrywa</span><span>GPU wykonuje</span><span>Present pokazuje</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="dx12">
+    <div class="wrap">
+      <div class="lookdev-panel">
+        <div class="lookdev-copy">
+          <div class="eyebrow" style="margin-bottom:0">Ścieżka 02</div>
+          <h2>DirectX 12.<br>Od <em>kontroli</em> do skali.</h2>
+          <p>Nie uczymy kopiowania presetów. Uczymy jawnego modelu: command listy, deskryptory, root signature, PSO, bariery i synchronizacja. Od pierwszego device po hybrydowy ray tracing.</p>
+          <div class="lookdev-tags">
+            <span>Command listy</span>
+            <span>Deskryptory</span>
+            <span>PSO</span>
+            <span>Bariery i fence</span>
+            <span>HDR / PBR</span>
+            <span>DXR</span>
+          </div>
+          <a href="platform.html#/path/dx12" class="btn btn--primary">Wejdź w ścieżkę DX12 <span data-icon="arrowRight"></span></a>
+        </div>
+        <div class="lookdev-visual">
+          <svg viewBox="0 0 640 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="lvBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#131a28"/>
+                <stop offset="0.55" stop-color="#0d121c"/>
+                <stop offset="1" stop-color="#08090d"/>
+              </linearGradient>
+              <radialGradient id="lvWarm" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#4ade80" stop-opacity="0.55"/>
+                <stop offset="1" stop-color="#4ade80" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="lvCool" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#60a5fa" stop-opacity="0.4"/>
+                <stop offset="1" stop-color="#60a5fa" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="lvBall" cx="0.36" cy="0.3" r="0.72">
+                <stop offset="0" stop-color="#f0fff8"/>
+                <stop offset="0.2" stop-color="#8ff5cb"/>
+                <stop offset="0.55" stop-color="#2f9e7a"/>
+                <stop offset="0.82" stop-color="#1d3a44"/>
+                <stop offset="1" stop-color="#0c1018"/>
+              </radialGradient>
+              <filter id="lvBlur"><feGaussianBlur stdDeviation="18"/></filter>
+              <filter id="lvBlur6"><feGaussianBlur stdDeviation="6"/></filter>
+            </defs>
+            <rect width="640" height="620" fill="url(#lvBg)"/>
+            <circle cx="250" cy="230" r="230" fill="url(#lvWarm)"/>
+            <circle cx="500" cy="300" r="210" fill="url(#lvCool)"/>
+
+            <ellipse cx="320" cy="505" rx="250" ry="42" fill="#000" opacity="0.55" filter="url(#lvBlur)"/>
+
+            <circle cx="320" cy="300" r="168" fill="url(#lvBall)"/>
+            <circle cx="320" cy="300" r="168" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/>
+            <ellipse cx="320" cy="360" rx="110" ry="34" fill="rgba(96,165,250,.18)" filter="url(#lvBlur6)"/>
+            <circle cx="258" cy="240" r="26" fill="#fff" opacity="0.85" filter="url(#lvBlur6)"/>
+
+            <g stroke-linecap="round">
+              <path d="M120 120 L270 210" stroke="#4ade80" stroke-width="2" opacity="0.6"/>
+              <path d="M520 120 L390 200" stroke="#60a5fa" stroke-width="2" opacity="0.55"/>
+              <path d="M320 60 L320 150" stroke="#f4f2ed" stroke-width="2" opacity="0.22"/>
+            </g>
+            <g font-family="JetBrains Mono, monospace" font-size="9" fill="rgba(255,255,255,.5)">
+              <text x="98" y="108">ROOT SIG · 1</text>
+              <text x="500" y="108">PSO · OPAQUE</text>
+              <text x="330" y="52">RT · HDR</text>
+              <text x="470" y="560">exposure 1.00</text>
+              <text x="470" y="576">ACES · on</text>
+            </g>
+            <g stroke="rgba(255,255,255,.2)" stroke-width="1" fill="none">
+              <rect x="42" y="440" width="110" height="70" rx="8"/>
+              <text x="54" y="462" font-family="JetBrains Mono, monospace" font-size="9" fill="rgba(255,255,255,.45)">FRAME 0187</text>
+              <text x="54" y="480" font-family="JetBrains Mono, monospace" font-size="9" fill="rgba(255,255,255,.45)">1920 × 1080</text>
+              <text x="54" y="498" font-family="JetBrains Mono, monospace" font-size="9" fill="#7ee0c3">3.4 ms</text>
+            </g>
+          </svg>
+          <div class="palette-float" aria-label="Paleta kolorów">
+            <span>Formaty</span>
+            <button class="sw" style="background:#4ade80" data-hex="#4ade80" aria-label="Kopiuj #4ade80"></button>
+            <button class="sw" style="background:#60a5fa" data-hex="#60a5fa" aria-label="Kopiuj #60a5fa"></button>
+            <button class="sw" style="background:#3ddc97" data-hex="#3ddc97" aria-label="Kopiuj #3ddc97"></button>
+            <button class="sw" style="background:#f4f2ed" data-hex="#f4f2ed" aria-label="Kopiuj #f4f2ed"></button>
+            <button class="sw" style="background:#1b2030" data-hex="#1b2030" aria-label="Kopiuj #1b2030"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" style="padding-top:0">
+    <div class="wrap">
+      <div class="faq-grid">
+        <div class="faq-intro">
+          <div class="eyebrow">FAQ</div>
+          <h2>Zanim <em>zaczniemy.</em></h2>
+          <p>Najczęstsze pytania osób, które chcą nauczyć się DirectX świadomie, a nie kolekcjonować tutoriale.</p>
+        </div>
+        <div class="faq-list">
+          <details open>
+            <summary>Czy kurs jest dla zupełnie początkujących? <span class="plus"></span></summary>
+            <p>W grafice — tak. Zaczynamy od pipeline'u i pierwszego trójkąta. Zakładamy jednak podstawy C++: zmienne, funkcje, wskaźniki, klasy i RAII. Jeśli ich nie masz, najpierw ogarnij C++ — reszta będzie wtedy znacznie prostsza.</p>
+          </details>
+          <details>
+            <summary>Czy platforma kompiluje mój kod? <span class="plus"></span></summary>
+            <p>Nie i to celowe. Nie ma tu kompilatora ani playgroundu. Kod z lekcji przenosisz do Visual Studio 2022, kompilujesz i debugujesz we własnym projekcie. Platforma daje teorię, fragmenty kodu, quizy i notatki.</p>
+          </details>
+          <details>
+            <summary>Czego potrzebuję do nauki? <span class="plus"></span></summary>
+            <p>Windows 10/11, Visual Studio 2022 z workloadem C++ oraz Windows SDK. DirectX jest częścią systemu, więc nie instalujesz dodatkowego SDK. Ray tracing wymaga GPU ze wsparciem DXR, ale pierwsze kursy uruchomisz na większości kart.</p>
+          </details>
+          <details>
+            <summary>Ile czasu zajmie cała ścieżka? <span class="plus"></span></summary>
+            <p>Łącznie to około 35 godzin lekcji i drugie tyle praktyki w Visual Studio. W tempie jednej lekcji dziennie — miesiąc do solidnych podstaw, dwa–trzy do świadomego renderu i ray tracingu. Tempo zależy od Ciebie; platforma pamięta postęp.</p>
+          </details>
+          <details>
+            <summary>Czy dostanę certyfikat? <span class="plus"></span></summary>
+            <p>Platforma zapisuje ukończone lekcje, wyniki quizów, poziom XP i odznaki. To wersja demonstracyjna — generowanie certyfikatów PDF nie jest częścią tego wydania.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final-cta">
+    <div class="wrap">
+      <div class="cta-panel">
+        <div>
+          <h2>Otwórz Visual Studio.<br>I <em>zacznij.</em></h2>
+          <p>Bez rejestracji, bez karty. Postęp zapisuje się w Twojej przeglądarce, a każdą lekcję możesz wrócić w dowolnym momencie.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="platform.html#/dashboard" class="btn btn--primary">Przejdź do platformy <span data-icon="arrowRight"></span></a>
+          <a href="#sciezki" class="btn btn--ghost">Najpierw program</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="logo">
+            <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span>VERTEX<small>akademia 3D</small></span>
+          </a>
+          <p>Niezbędnik warsztatowy dla osób, które chcą zrozumieć grafikę. DirectX, shadery i render bez zbędnych ozdobników.</p>
+        </div>
+        <div class="footer-cols">
+          <div class="footer-col">
+            <h5>Platforma</h5>
+            <a href="platform.html#/dashboard">Panel nauki</a>
+            <a href="platform.html#/courses">Katalog kursów</a>
+            <a href="platform.html#/cheatsheet">Ściągawka</a>
+            <a href="platform.html#/badges">Odznaki</a>
+          </div>
+          <div class="footer-col">
+            <h5>Ścieżki</h5>
+            <a href="platform.html#/path/dx11">DirectX 11</a>
+            <a href="platform.html#/path/dx12">DirectX 12</a>
+            <a href="platform.html#/course/fundamenty">Fundamenty</a>
+            <a href="platform.html#/course/pierwszy-trojkat">Pierwszy trójkąt</a>
+          </div>
+          <div class="footer-col">
+            <h5>Informacje</h5>
+            <a href="#faq">FAQ</a>
+            <a href="#metoda">Metoda</a>
+            <a href="README.md">Dokumentacja</a>
+            <a href="platform.html#/dashboard">Zacznij naukę</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>© 2026 VERTEX · akademia DirectX</div>
+        <div class="made"><span></span> Wersja demonstracyjna — postęp zapisuje się lokalnie w przeglądarce</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/courses-01-fundamenty.js"></script>
+  <script src="assets/js/courses-02-trojkat.js"></script>
+  <script src="assets/js/courses-03-zasoby.js"></script>
+  <script src="assets/js/courses-04-tekstury.js"></script>
+  <script src="assets/js/courses-05-swiatlo.js"></script>
+  <script src="assets/js/courses-06-d3d12.js"></script>
+  <script src="assets/js/courses-07-deskryptory.js"></script>
+  <script src="assets/js/courses-08-nowoczesny.js"></script>
+  <script src="assets/js/courses-09-wydajnosc.js"></script>
+  <script src="assets/js/courses-10-dxr.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/landing.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+﻿/* ============================================================
+   VERTEX — dane platformy
+   ============================================================ */
+window.VERTEX_DATA = {
+  paths: [
+    {
+      id: "dx11",
+      label: "Ścieżka 01",
+      title: "DirectX 11 — fundamenty",
+      accent: "green",
+      description: "Zrozum pipeline graficzny i napisz pierwszy renderer w D3D11: od device i swap chainu po światło, tekstury i cienie. Idealny start przed DirectX 12.",
+      courses: ["fundamenty", "pierwszy-trojkat", "zasoby", "tekstury", "swiatlo"]
+    },
+    {
+      id: "dx12",
+      label: "Ścieżka 02",
+      title: "DirectX 12 — produkcja",
+      accent: "blue",
+      description: "Wejdź w jawny model D3D12: command listy, deskryptory, PSO, bariery i synchronizację. Potem HDR, PBR, wydajność i ray tracing w DXR.",
+      courses: ["d3d12-podstawy", "deskryptory", "nowoczesny-render", "wydajnosc", "dxr"]
+    }
+  ],
+  courses: [],
+  achievements: [
+    { id: "first-shader", title: "Pierwszy shader", desc: "Ukończ swoją pierwszą lekcję.", icon: "spark" },
+    { id: "warm-up", title: "Rozgrzewka", desc: "Ukończ 5 lekcji.", icon: "zap" },
+    { id: "half-way", title: "Połowa drogi", desc: "Ukończ 20 lekcji.", icon: "target" },
+    { id: "course-clear", title: "Zaliczone", desc: "Ukończ cały dowolny kurs.", icon: "award" },
+    { id: "perfect", title: "Bezbłędnie", desc: "Zdobądź 100% w quizie.", icon: "star" },
+    { id: "triangle", title: "Pierwszy trójkąt", desc: "Ukończ kurs pierwszego trójkąta.", icon: "play" },
+    { id: "modern", title: "Nowy pipeline", desc: "Ukończ kurs podstaw DirectX 12.", icon: "grid" },
+    { id: "bindless", title: "Bez ograniczeń", desc: "Ukończ kurs wydajności i skali.", icon: "layers" },
+    { id: "raytracer", title: "Ray tracer", desc: "Ukończ kurs ray tracingu.", icon: "camera" },
+    { id: "streak", title: "Rytm", desc: "Ucz się 3 dni z rzędu.", icon: "flame" },
+    { id: "collector", title: "Kolekcjoner", desc: "Ukończ dwa kursy.", icon: "layers" },
+    { id: "master", title: "Mistrz grafiki", desc: "Ukończ wszystkie lekcje na platformie.", icon: "trophy" }
+  ]
+};
+
+(function () {
+  const D = window.VERTEX_DATA;
+  const p = (text) => ({ type: "p", text });
+  const h = (text) => ({ type: "h", text });
+  const lead = (text) => ({ type: "lead", text });
+  const list = (...items) => ({ type: "list", items });
+  const steps = (...items) => ({ type: "steps", items });
+  const tip = (title, text) => ({ type: "tip", title, text });
+  const warn = (text) => ({ type: "warn", text });
+  const note = (title, text) => ({ type: "note", title, text });
+  const keys = (...items) => ({ type: "keys", items });
+  const quote = (text, author) => ({ type: "quote", text, author });
+  const code = (lang, label, text) => ({ type: "code", lang, label, text });
+  const task = (title, text, ...checklist) => ({ type: "exercise", title, text, checklist });
+  const l = (id, title, minutes, xp, summary, blocks) => ({ id, title, minutes, xp, summary, blocks });
+  const c = (course) => {
+    course.lessonOrder = [];
+    D.paths.forEach((path) => { if (path.courses.indexOf(course.id) !== -1) course.path = path.id; });
+    course.modules.forEach((m) => m.lessons.forEach((lesson) => course.lessonOrder.push(lesson)));
+    D.courses.push(course);
+  };
+  const pl = (n, one, few, many) => {
+    const abs = Math.abs(n);
+    if (abs === 1) return one;
+    const mod10 = abs % 10;
+    const mod100 = abs % 100;
+    if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) return few;
+    return many;
+  };
+  const lessonsLabel = (n) => n + " " + pl(n, "lekcja", "lekcje", "lekcji");
+  const coursesLabel = (n) => n + " " + pl(n, "kurs", "kursy", "kursów");
+  const questionsLabel = (n) => n + " " + pl(n, "pytanie", "pytania", "pytań");
+  window.VD = { p, h, lead, list, steps, tip, warn, note, keys, quote, code, task, exercise: task, l, c, pl, lessonsLabel, coursesLabel, questionsLabel };
+})();
