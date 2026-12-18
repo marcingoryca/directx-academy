@@ -1,5 +1,6 @@
 /* VERTEX — strona główna */
 (function () {
+  const L = window.WL || ((pl) => pl);
   const D = window.VERTEX_DATA;
   const lessonsLabel = window.VD.lessonsLabel;
   const coursesLabel = window.VD.coursesLabel;
@@ -33,13 +34,13 @@
   const pathsGrid = document.getElementById("pathsGrid");
   if (pathsGrid) {
     const headings = {
-      dx11: ['DirectX 11 <em>od podstaw.</em>', 'Wejdź w ścieżkę'],
-      dx12: ['DirectX 12 <em>bez magii.</em>', 'Wejdź w ścieżkę']
+      dx11: [L('DirectX 11 <em>od podstaw.</em>', "DirectX 11 <em>from scratch.</em>"), L('Wejdź w ścieżkę', "Enter the path")],
+      dx12: [L('DirectX 12 <em>bez magii.</em>', "DirectX 12 <em>no magic.</em>"), L('Wejdź w ścieżkę', "Enter the path")]
     };
     pathsGrid.innerHTML = D.paths.map(function (path, pi) {
       const courses = getPathCourses(path);
       const count = lessonCount(courses);
-      const h = headings[path.id] || [path.title, "Otwórz ścieżkę"];
+      const h = headings[path.id] || [path.title, L("Otwórz ścieżkę", "Open the path")];
       return (
         '<article class="path-card' + (path.id === "dx12" ? " path-card--render" : "") + '">' +
           '<div class="path-num">' + path.label + " · " + coursesLabel(courses.length) + "</div>" +
@@ -82,7 +83,7 @@
             '<div class="course-meta">' +
               "<span>" + window.WI("book") + lessonsLabel(course.lessonOrder.length) + "</span>" +
               "<span>" + window.WI("clock") + course.hours + " h</span>" +
-              '<span class="course-go">Otwórz ' + window.WI("arrowRight") + "</span>" +
+              L('<span class="course-go">Otwórz ', "<span class=\"course-go\">Open ") + window.WI("arrowRight") + "</span>" +
             "</div>" +
           "</div>" +
         "</a>"
@@ -113,12 +114,12 @@
       const hex = sw.dataset.hex;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(hex).then(function () {
-          showToast("Skopiowano <strong>" + hex + "</strong>");
+          showToast(L("Skopiowano <strong>", "Copied <strong>") + hex + "</strong>");
         }).catch(function () {
-          showToast("Kolor: <strong>" + hex + "</strong>");
+          showToast(L("Kolor: <strong>", "Color: <strong>") + hex + "</strong>");
         });
       } else {
-        showToast("Kolor: <strong>" + hex + "</strong>");
+        showToast(L("Kolor: <strong>", "Color: <strong>") + hex + "</strong>");
       }
     });
   });

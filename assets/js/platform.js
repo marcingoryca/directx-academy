@@ -2,6 +2,7 @@
    VERTEX — logika platformy (SPA, hash routing)
    ============================================================ */
 (function () {
+  const L = window.WL || ((pl) => pl);
   const D = window.VERTEX_DATA;
   const lessonsLabel = window.VD.lessonsLabel;
   const coursesLabel = window.VD.coursesLabel;
@@ -29,13 +30,13 @@
   D.paths.forEach((path) => { pathById[path.id] = path; });
 
   const LEVELS = [
-    { min: 0, name: "Nowicjusz" },
+    { min: 0, name: L("Nowicjusz", "Novice") },
     { min: 200, name: "Adept" },
-    { min: 500, name: "Praktyk" },
-    { min: 900, name: "Rzemieślnik" },
-    { min: 1400, name: "Twórca" },
-    { min: 1900, name: "Mistrz" },
-    { min: 2500, name: "Legenda" }
+    { min: 500, name: L("Praktyk", "Practitioner") },
+    { min: 900, name: L("Rzemieślnik", "Artisan") },
+    { min: 1400, name: L("Twórca", "Creator") },
+    { min: 1900, name: L("Mistrz", "Master") },
+    { min: 2500, name: L("Legenda", "Legend") }
   ];
 
   /* ---------- stan ---------- */
@@ -169,8 +170,8 @@
     "half-way": () => state.completed.length >= 20,
     "course-clear": () => completedCourses() >= 1,
     "perfect": quizPerfect,
-    "triangle": () => courseLessonsDone("pierwszy-trojkat") >= 4,
-    "modern": () => courseComplete("d3d12-podstawy"),
+    "triangle": () => courseLessonsDone(L("pierwszy-trojkat", "first-triangle")) >= 4,
+    "modern": () => courseComplete(L("d3d12-podstawy", "d3d12-basics")),
     "bindless": () => courseComplete("wydajnosc"),
     "raytracer": () => courseComplete("dxr"),
     "streak": () => calcStreak() >= 3,
@@ -211,13 +212,13 @@
     const lvl = levelInfo(xp);
     const xpPill = document.getElementById("xpPill");
     if (xpPill) {
-      xpPill.innerHTML = '<span class="spark">' + WI("spark") + "</span><strong>" + xp + "</strong> XP";
+      xpPill.innerHTML = '<span class="spark">' + WI("spark") + "</span><strong>" + xp + L("</strong> XP", "</strong>XP");
     }
     const prof = document.getElementById("sideProfile");
     if (prof) {
       prof.innerHTML =
         '<span class="avatar">V</span>' +
-        '<span class="who"><strong>Grafik</strong><span>' + lvl.name + " · " + xp + ' XP</span></span>' +
+        L('<span class="who"><strong>Grafik</strong><span>', "<span class=\"who\"><strong>Artist</strong><span>") + lvl.name + " · " + xp + ' XP</span></span>' +
         '<span class="lvl">LVL ' + (lvl.index + 1) + "</span>";
     }
     const catCount = document.querySelector('.side-link[data-section="courses"] .count');
@@ -249,16 +250,16 @@
     const afterLevel = levelInfo(computeXP());
     const fresh = D.achievements.filter((a) => afterAch.has(a.id) && !beforeAch.has(a.id));
     fresh.forEach((a, i) => {
-      setTimeout(() => toast("Odznaka: <strong>" + a.title + "</strong>"), 350 + i * 250);
+      setTimeout(() => toast(L("Odznaka: <strong>", "Badge: <strong>") + a.title + "</strong>"), 350 + i * 250);
     });
     if (afterLevel.index > beforeLevel) {
-      setTimeout(() => toast("Nowy poziom: <strong>" + afterLevel.name + "</strong>"), 200);
+      setTimeout(() => toast(L("Nowy poziom: <strong>", "New level: <strong>") + afterLevel.name + "</strong>"), 200);
     }
   }
 
   /* ---------- helpers ---------- */
   const esc = (s) => String(s == null ? "" : s)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    .replace(/&/g, L("&amp;", "&")).replace(/</g, L("&lt;", "<")).replace(/>/g, L("&gt;", ">")).replace(/"/g, L("&quot;", "\""));
   const pad2 = (n) => ("0" + n).slice(-2);
   const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -284,11 +285,11 @@
           '<div class="course-meta">' +
             "<span>" + WI("book") + lessonsLabel(course.lessonOrder.length) + "</span>" +
             "<span>" + WI("clock") + course.hours + " h</span>" +
-            '<span class="course-go">Otwórz ' + WI("arrowRight") + "</span>" +
+            L('<span class="course-go">Otwórz ', "<span class=\"course-go\">Open ") + WI("arrowRight") + "</span>" +
           "</div>" +
         "</div>" +
         (withProgress
-          ? '<div class="card-progress"><div class="cp-top"><span>Postęp</span><span>' + stats.done + "/" + stats.total + " · " + stats.pct + '%</span></div><div class="progress"><span style="width:' + stats.pct + '%"></span></div></div>'
+          ? L('<div class="card-progress"><div class="cp-top"><span>Postęp</span><span>', "<div class=\"card-progress\"><div class=\"cp-top\"><span>Progress</span><span>") + stats.done + "/" + stats.total + " · " + stats.pct + '%</span></div><div class="progress"><span style="width:' + stats.pct + '%"></span></div></div>'
           : "") +
       "</a>"
     );
@@ -300,7 +301,7 @@
      DASHBOARD
      ============================================================ */
   function renderDashboard() {
-    setCrumbs([{ label: "Panel nauki" }]);
+    setCrumbs([{ label: L("Panel nauki", "Learning panel") }]);
     const xp = computeXP();
     const lvl = levelInfo(xp);
     const streak = calcStreak();
@@ -316,7 +317,7 @@
     const isTargetDone = isDone(target.id);
 
     const hour = new Date().getHours();
-    const greeting = hour < 12 ? "Dzień dobry" : hour < 18 ? "Dobry dzień" : "Dobry wieczór";
+    const greeting = hour < 12 ? L("Dzień dobry", "Good morning") : hour < 18 ? L("Dobry dzień", "Good day") : L("Dobry wieczór", "Good evening");
 
     const nextInCourses = [];
     D.courses.forEach((c) => {
@@ -342,15 +343,15 @@
     viewEl.innerHTML =
       '<div class="page-head">' +
         '<div>' +
-          '<div class="eyebrow" style="margin-bottom:14px">Twoja pracownia</div>' +
-          "<h1>" + greeting + ', <em>Grafiku.</em></h1>' +
+          '<div class="eyebrow" style="margin-bottom:14px">' + L("Twoja pracownia", "Your workshop") + "</div>" +
+          "<h1>" + greeting + L(', <em>Grafiku.</em></h1>', ", <em>Artist.</em></h1>") +
           '<p>' + (doneCount === 0
-            ? "Zaczynasz od zera — dokładnie tak, jak trzeba. Pierwsza lekcja czeka poniżej."
-            : "Masz " + doneCount + " z " + allLessons.length + " lekcji za sobą. Warsztat nabiera kształtu.") + "</p>" +
+            ? L("Zaczynasz od zera — dokładnie tak, jak trzeba. Pierwsza lekcja czeka poniżej.", "You start from scratch — exactly as you should. The first lesson is below.")
+            : L("Masz ", "Here you go ") + doneCount + L(" z ", " of ") + allLessons.length + L(" lekcji za sobą. Warsztat nabiera kształtu.", " lessons behind you. The workshop is taking shape.")) + "</p>" +
         "</div>" +
         '<div class="head-actions">' +
-          '<a class="btn btn--ghost" href="#/courses">Katalog kursów</a>' +
-          '<a class="btn btn--primary" href="#/lesson/' + target.id + '">Kontynuuj naukę ' + WI("arrowRight") + "</a>" +
+          L('<a class="btn btn--ghost" href="#/courses">Katalog kursów</a>', "<a class=\"btn btn--ghost\" href=\"#/courses\">Course catalog</a>") +
+          '<a class="btn btn--primary" href="#/lesson/' + target.id + L('">Kontynuuj naukę ', "\">Continue learning ") + WI("arrowRight") + "</a>" +
         "</div>" +
       "</div>" +
 
@@ -359,7 +360,7 @@
           '<div class="continue-card" style="--a:' + targetCourse.palette[0] + ";--b:" + targetCourse.palette[1] + '">' +
             '<div class="cc-art"></div>' +
             '<div class="cc-num">' + courseNumber(targetCourse) + "</div>" +
-            '<div class="cc-top"><span class="chip">' + (isTargetDone ? "Powtórka" : "Kontynuuj naukę") + "</span><span class=\"chip\">" + targetCourse.level + "</span></div>" +
+            '<div class="cc-top"><span class="chip">' + (isTargetDone ? L("Powtórka", "Review") : L("Kontynuuj naukę", "Continue learning")) + "</span><span class=\"chip\">" + targetCourse.level + "</span></div>" +
             "<h2>" + target.title + "</h2>" +
             "<p>" + target.summary + "</p>" +
             '<div class="continue-foot">' +
@@ -367,19 +368,19 @@
                 '<div class="lbl"><span>' + targetCourse.title + "</span><span>" + targetStats.pct + "%</span></div>" +
                 '<div class="progress"><span style="width:' + targetStats.pct + '%"></span></div>' +
               "</div>" +
-              '<a class="btn btn--primary btn--sm" href="#/lesson/' + target.id + '">' + (isTargetDone ? "Powtórz lekcję" : "Otwórz lekcję") + " " + WI("play") + "</a>" +
+              '<a class="btn btn--primary btn--sm" href="#/lesson/' + target.id + '">' + (isTargetDone ? L("Powtórz lekcję", "Repeat the lesson") : L("Otwórz lekcję", "Open the lesson")) + " " + WI("play") + "</a>" +
             "</div>" +
           "</div>" +
 
           '<div class="stat-row">' +
             '<div class="stat-card"><div class="stat-top">' + WI("spark") + "<span>XP</span></div><strong>" + xp + "</strong><small>" + lvl.name + "</small></div>" +
-            '<div class="stat-card"><div class="stat-top">' + WI("flame") + "<span>Seria</span></div><strong>" + streak + "</strong><small>" + (streak === 1 ? "dzień z rzędu" : "dni z rzędu") + "</small></div>" +
-            '<div class="stat-card"><div class="stat-top">' + WI("book") + "<span>Lekcje</span></div><strong>" + doneCount + "/" + allLessons.length + "</strong><small>ukończone</small></div>" +
-            '<div class="stat-card"><div class="stat-top">' + WI("award") + "<span>Kursy</span></div><strong>" + cc + "/" + D.courses.length + "</strong><small>zaliczone</small></div>" +
+            '<div class="stat-card"><div class="stat-top">' + WI("flame") + L("<span>Seria</span></div><strong>", "<span>Streak</span></div><strong>") + streak + "</strong><small>" + (streak === 1 ? L("dzień z rzędu", "day in a row") : L("dni z rzędu", "days in a row")) + "</small></div>" +
+            '<div class="stat-card"><div class="stat-top">' + WI("book") + L("<span>Lekcje</span></div><strong>", "<span>Lessons</span></div><strong>") + doneCount + "/" + allLessons.length + L("</strong><small>ukończone</small></div>", "</strong><small>finished</small></div>") +
+            '<div class="stat-card"><div class="stat-top">' + WI("award") + L("<span>Kursy</span></div><strong>", "<span>Courses</span></div><strong>") + cc + "/" + D.courses.length + L("</strong><small>zaliczone</small></div>", "</strong><small>passed</small></div>") +
           "</div>" +
 
           '<div class="panel">' +
-            '<div class="panel-head"><h3>Polecane dalej</h3><a class="panel-link" href="#/courses">Cały katalog ' + WI("arrowRight") + "</a></div>" +
+            L('<div class="panel-head"><h3>Polecane dalej</h3><a class="panel-link" href="#/courses">Cały katalog ', "<div class=\"panel-head\"><h3>Recommended next</h3><a class=\"panel-link\" href=\"#/courses\">Entire catalog ") + WI("arrowRight") + "</a></div>" +
             '<div class="panel-body"><div class="recommended-list">' +
               (recommended.length
                 ? recommended.map((lesson) => {
@@ -392,7 +393,7 @@
                       "</a>"
                     );
                   }).join("")
-                : '<div class="tool-help" style="padding:12px 0">Wszystkie lekcje ukończone. Czas na powtórki, własne projekty i quizy — wróć do dowolnego kursu.</div>') +
+                : L('<div class="tool-help" style="padding:12px 0">Wszystkie lekcje ukończone. Czas na powtórki, własne projekty i quizy — wróć do dowolnego kursu.</div>', "<div class=\"tool-help\" style=\"padding:12px 0\">All lessons completed. Time for revision, your own projects and quizzes — return to any course.</div>")) +
             "</div></div>" +
           "</div>" +
         "</div>" +
@@ -407,14 +408,14 @@
                 "</svg>" +
                 '<span class="ring-label">' + (lvl.index + 1) + "</span>" +
               "</div>" +
-              '<div class="level-info"><strong>' + lvl.name + "</strong><span>Poziom " + (lvl.index + 1) + " z " + LEVELS.length + " · " + xp + " XP</span></div>" +
+              '<div class="level-info"><strong>' + lvl.name + L("</strong><span>Poziom ", "</strong><span>Level ") + (lvl.index + 1) + L(" z ", " of ") + LEVELS.length + " · " + xp + " XP</span></div>" +
             "</div>" +
             '<div class="level-bar progress"><span style="width:' + (lvl.progress * 100).toFixed(1) + '%"></span></div>' +
-            '<div class="level-foot"><span>' + (lvl.next ? "Do awansu" : "Maksymalny poziom") + "</span><span>" + (lvl.next ? lvl.toNext + " XP" : "—") + "</span></div>" +
+            '<div class="level-foot"><span>' + (lvl.next ? L("Do awansu", "To be promoted") : L("Maksymalny poziom", "Maximum level")) + "</span><span>" + (lvl.next ? lvl.toNext + " XP" : "—") + "</span></div>" +
           "</div>" +
 
           '<div class="panel">' +
-            '<div class="panel-head"><h3>Twoje ścieżki</h3><a class="panel-link" href="#/courses">Program</a></div>' +
+            L('<div class="panel-head"><h3>Twoje ścieżki</h3><a class="panel-link" href="#/courses">Program</a></div>', "<div class=\"panel-head\"><h3>Your paths</h3><a class=\"panel-link\" href=\"#/courses\">Program</a></div>") +
             '<div class="panel-body"><div class="path-progress">' +
               D.paths.map((path) => {
                 const ps = pathStats(path);
@@ -423,7 +424,7 @@
                   '<div class="path-progress-item">' +
                     '<div class="pp-top"><span class="pp-title"><span class="pip ' + (path.id === "dx11" ? "pip--warm" : "") + '"></span>' + path.title + '</span><span class="pp-pct">' + ps.pct + "%</span></div>" +
                     '<div class="progress"><span style="width:' + ps.pct + '%"></span></div>' +
-                    '<div class="pp-sub"><span>' + ps.done + "/" + ps.total + " lekcji</span>" +
+                    '<div class="pp-sub"><span>' + ps.done + "/" + ps.total + L(" lekcji</span>", " lessons</span>") +
                     '<a href="#/course/' + nextCourse.id + '">' + nextCourse.title + " " + WI("arrowRight") + "</a></div>" +
                   "</div>"
                 );
@@ -432,7 +433,7 @@
           "</div>" +
 
           '<div class="panel">' +
-            '<div class="panel-head"><h3>Odznaki</h3><a class="panel-link" href="#/badges">' + unlocked.length + "/" + D.achievements.length + "</a></div>" +
+            L('<div class="panel-head"><h3>Odznaki</h3><a class="panel-link" href="#/badges">', "<div class=\"panel-head\"><h3>Badges</h3><a class=\"panel-link\" href=\"#/badges\">") + unlocked.length + "/" + D.achievements.length + "</a></div>" +
             '<div class="panel-body"><div class="badge-row">' +
               D.achievements.slice(0, 6).map((a) => (
                 '<span class="badge-mini ' + (isUnlocked(a) ? "is-unlocked" : "") + '" title="' + esc(a.title) + '">' + WI(a.icon) + "</span>"
@@ -468,13 +469,13 @@
     if (!body) return;
     const list = filteredCourses();
     const count = document.getElementById("catCount");
-    if (count) count.textContent = list.length + " / " + D.courses.length + " kursów";
+    if (count) count.textContent = list.length + " / " + D.courses.length + L(" kursów", " courses");
 
     if (!list.length) {
       body.innerHTML =
         '<div class="empty-state">' + WI("search") +
-          "<h3>Nic nie znaleziono</h3><p>Spróbuj innego hasła lub zmień filtr poziomu.</p>" +
-          '<button class="btn btn--ghost btn--sm" data-action="clear-filters">Wyczyść filtry</button>' +
+          L("<h3>Nic nie znaleziono</h3><p>Spróbuj innego hasła lub zmień filtr poziomu.</p>", "<h3>Nothing found</h3><p>Try a different password or change the level filter.</p>") +
+          L('<button class="btn btn--ghost btn--sm" data-action="clear-filters">Wyczyść filtry</button>', "<button class=\"btn btn--ghost btn--sm\" data-action=\"clear-filters\">Clear filters</button>") +
         "</div>";
       return;
     }
@@ -493,24 +494,24 @@
   }
 
   function renderCatalog() {
-    setCrumbs([{ label: "Katalog kursów" }]);
-    const levels = ["Podstawy", "Podstawy+", "Średni", "Zaawansowany"];
+    setCrumbs([{ label: L("Katalog kursów", "Course catalog") }]);
+    const levels = [L("Podstawy", "Basics"), L("Podstawy+", "Basics+"), L("Średni", "Intermediate"), L("Zaawansowany", "Advanced")];
     viewEl.innerHTML =
       '<div class="page-head">' +
         "<div><div class=\"eyebrow\" style=\"margin-bottom:14px\">Program</div>" +
-        "<h1>Katalog <em>kursów.</em></h1>" +
-        "<p>Dziesięć kursów w dwóch ścieżkach. Możesz zacząć od fundamentów albo wejść od razu w temat, który jest Ci potrzebny.</p></div>" +
+        L("<h1>Katalog <em>kursów.</em></h1>", "<h1>Directory of <em>courses.</em></h1>") +
+        L("<p>Dziesięć kursów w dwóch ścieżkach. Możesz zacząć od fundamentów albo wejść od razu w temat, który jest Ci potrzebny.</p></div>", "<p>Ten courses in two paths. You can start with the foundations or go straight to the topic you need.</p></div>") +
       "</div>" +
       '<div class="catalog-toolbar">' +
         '<div class="filter-group" data-filter="path">' +
-          '<button class="filter-btn ' + (catalogState.path === "all" ? "is-active" : "") + '" data-path="all">Wszystkie</button>' +
+          '<button class="filter-btn ' + (catalogState.path === "all" ? "is-active" : "") + L('" data-path="all">Wszystkie</button>', "\" data-path=\"all\">All</button>") +
           D.paths.map((p) => '<button class="filter-btn ' + (catalogState.path === p.id ? "is-active" : "") + '" data-path="' + p.id + '">' + p.title + "</button>").join("") +
         "</div>" +
         '<div class="filter-group">' +
-          '<button class="filter-btn ' + (catalogState.level === "all" ? "is-active" : "") + '" data-level="all">Każdy poziom</button>' +
+          '<button class="filter-btn ' + (catalogState.level === "all" ? "is-active" : "") + L('" data-level="all">Każdy poziom</button>', "\" data-level=\"all\">Any level</button>") +
           levels.map((lv) => '<button class="filter-btn ' + (catalogState.level === lv ? "is-active" : "") + '" data-level="' + lv + '">' + lv + "</button>").join("") +
         "</div>" +
-        '<input class="catalog-search" type="search" placeholder="Szukaj kursu…" value="' + esc(catalogState.q) + '" aria-label="Szukaj kursu">' +
+        L('<input class="catalog-search" type="search" placeholder="Szukaj kursu…" value="', "<input class=\"catalog-search\" type=\"search\" placeholder=\"Search for a course...\" value=\"") + esc(catalogState.q) + L('" aria-label="Szukaj kursu">', "\" aria-label=\"Search for course\">") +
         '<span class="result-count" id="catCount"></span>' +
       "</div>" +
       '<div id="catalogBody"></div>';
@@ -545,23 +546,23 @@
     if (!path) return renderNotFound();
     const ps = pathStats(path);
     const courses = path.courses.map((id) => courseById[id]).filter(Boolean);
-    setCrumbs([{ label: "Katalog", href: "#/courses" }, { label: path.title }]);
+    setCrumbs([{ label: L("Katalog", "Catalog"), href: "#/courses" }, { label: path.title }]);
     const nextCourse = courses.filter((c) => courseStats(c).done < c.lessonOrder.length)[0] || courses[0];
     const nextLesson = nextCourse.lessonOrder.filter((l) => !isDone(l.id))[0] || nextCourse.lessonOrder[0];
 
     viewEl.innerHTML =
       '<div class="course-hero" style="--a:' + (path.id === "dx12" ? "#60a5fa" : "#34d399") + ";--b:" + (path.id === "dx12" ? "#a78bfa" : "#0891b2") + '">' +
         '<div class="ch-eyebrow"><span class="chip">' + path.label + '</span><span class="chip chip--level">' + coursesLabel(courses.length) + "</span></div>" +
-        "<h1>" + path.title + ' <em style="font-style:italic;color:var(--warm)">— ścieżka</em></h1>' +
+        "<h1>" + path.title + L(' <em style="font-style:italic;color:var(--warm)">— ścieżka</em></h1>', " <em style=\"font-style:italic;color:var(--warm)\">— path</em></h1>") +
         "<p>" + path.description + "</p>" +
-        '<div class="ch-meta"><span>' + WI("book") + lessonsLabel(ps.total) + '</span><span>' + WI("clock") + " ok. " + Math.round(courses.reduce((s, c) => s + c.hours, 0)) + ' h</span><span>' + WI("target") + ps.pct + "% ukończone</span></div>" +
-        '<div class="ch-actions"><a class="btn btn--primary" href="#/lesson/' + nextLesson.id + '">' + (ps.done ? "Kontynuuj ścieżkę" : "Zacznij ścieżkę") + " " + WI("arrowRight") + '</a><a class="btn btn--ghost" href="#/courses">Wszystkie kursy</a></div>' +
+        '<div class="ch-meta"><span>' + WI("book") + lessonsLabel(ps.total) + '</span><span>' + WI("clock") + " ok. " + Math.round(courses.reduce((s, c) => s + c.hours, 0)) + ' h</span><span>' + WI("target") + ps.pct + L("% ukończone</span></div>", "% complete</span></div>") +
+        '<div class="ch-actions"><a class="btn btn--primary" href="#/lesson/' + nextLesson.id + '">' + (ps.done ? L("Kontynuuj ścieżkę", "Continue along the path") : L("Zacznij ścieżkę", "Start the path")) + " " + WI("arrowRight") + L('</a><a class="btn btn--ghost" href="#/courses">Wszystkie kursy</a></div>', "</a><a class=\"btn btn--ghost\" href=\"#/courses\">All courses</a></div>") +
       "</div>" +
       '<div class="outcomes-grid">' +
-        '<div class="outcome">' + WI("check") + "<span>" + ps.done + " z " + ps.total + " lekcji ukończonych</span></div>" +
-        '<div class="outcome">' + WI("check") + "<span>Następny krok: " + nextCourse.title + "</span></div>" +
+        '<div class="outcome">' + WI("check") + "<span>" + ps.done + L(" z ", " of ") + ps.total + L(" lekcji ukończonych</span></div>", " lessons completed</span></div>") +
+        '<div class="outcome">' + WI("check") + L("<span>Następny krok: ", "<span>Next step: ") + nextCourse.title + "</span></div>" +
       "</div>" +
-      '<div class="catalog-section-head" style="margin-top:30px"><span class="pip ' + (path.id === "dx11" ? "pip--warm" : "") + '"></span><h2>Kursy w ścieżce</h2><span class="line"></span></div>' +
+      '<div class="catalog-section-head" style="margin-top:30px"><span class="pip ' + (path.id === "dx11" ? "pip--warm" : "") + L('"></span><h2>Kursy w ścieżce</h2><span class="line"></span></div>', "\"></span><h2>Courses in the track</h2><span class=\"line\"></span></div>") +
       '<div class="course-grid">' + courses.map((c) => courseCard(c, true)).join("") + "</div>";
   }
 
@@ -575,17 +576,17 @@
     const best = state.quizzes[course.id];
     const path = pathById[course.path];
     const nextLesson = course.lessonOrder.filter((l) => !isDone(l.id))[0] || course.lessonOrder[0];
-    setCrumbs([{ label: "Katalog", href: "#/courses" }, { label: course.title }]);
-    document.title = course.title + " — VERTEX";
+    setCrumbs([{ label: L("Katalog", "Catalog"), href: "#/courses" }, { label: course.title }]);
+    document.title = course.title + L(" — VERTEX", " - VERTEX");
 
     viewEl.innerHTML =
       '<div class="course-hero" style="--a:' + course.palette[0] + ";--b:" + course.palette[1] + '">' +
-        '<div class="course-status"><div class="cs-num"><strong>' + stats.pct + '%</strong>' + stats.done + " / " + stats.total + " lekcji" + '</div><div class="progress" style="width:120px"><span style="width:' + stats.pct + '%"></span></div></div>' +
+        '<div class="course-status"><div class="cs-num"><strong>' + stats.pct + '%</strong>' + stats.done + " / " + stats.total + L(" lekcji", " lessons") + '</div><div class="progress" style="width:120px"><span style="width:' + stats.pct + '%"></span></div></div>' +
         '<div class="ch-eyebrow"><span class="chip">' + path.title + '</span><span class="chip chip--level">' + course.level + '</span><span class="chip">' + lessonsLabel(course.lessonOrder.length) + "</span></div>" +
         "<h1>" + course.title + "</h1>" +
         "<p>" + course.description + "</p>" +
         '<div class="ch-meta"><span>' + WI("clock") + " " + course.hours + " h</span><span>" + WI("book") + " " + lessonsLabel(course.lessonOrder.length) + '</span><span>' + WI("spark") + " " + course.lessonOrder.reduce((s, l) => s + l.xp, 0) + ' XP</span></div>' +
-        '<div class="ch-actions"><a class="btn btn--primary" href="#/lesson/' + nextLesson.id + '">' + (stats.done === 0 ? "Zacznij kurs" : stats.done === stats.total ? "Powtórz kurs" : "Kontynuuj kurs") + " " + WI("arrowRight") + '</a><a class="btn btn--ghost" href="#/quiz/' + course.id + '">' + (best ? "Popraw quiz" : "Rozwiąż quiz") + "</a></div>" +
+        '<div class="ch-actions"><a class="btn btn--primary" href="#/lesson/' + nextLesson.id + '">' + (stats.done === 0 ? L("Zacznij kurs", "Start the course") : stats.done === stats.total ? L("Powtórz kurs", "Repeat the course") : L("Kontynuuj kurs", "Continue the course")) + " " + WI("arrowRight") + '</a><a class="btn btn--ghost" href="#/quiz/' + course.id + '">' + (best ? L("Popraw quiz", "Improve the quiz") : L("Rozwiąż quiz", "Take the quiz")) + "</a></div>" +
       "</div>" +
 
       '<div class="outcomes-grid">' +
@@ -601,11 +602,11 @@
               const current = state.lastLesson === lesson.id;
               return (
                 '<div class="lesson-row ' + (done ? "is-done " : "") + (current ? "is-current" : "") + '">' +
-                  '<button class="lesson-check ' + (done ? "is-done" : "") + '" data-action="toggle-lesson" data-lesson="' + lesson.id + '" aria-label="' + (done ? "Oznacz jako nieukończoną" : "Oznacz jako ukończoną") + '">' + WI("check") + "</button>" +
+                  '<button class="lesson-check ' + (done ? "is-done" : "") + '" data-action="toggle-lesson" data-lesson="' + lesson.id + '" aria-label="' + (done ? L("Oznacz jako nieukończoną", "Mark as incomplete") : L("Oznacz jako ukończoną", "Mark complete")) + '">' + WI("check") + "</button>" +
                   '<span class="lr-num">' + pad2(li + 1) + "</span>" +
                   '<a class="lr-title" href="#/lesson/' + lesson.id + '"><strong>' + lesson.title + "</strong><span>" + lesson.summary + "</span></a>" +
                   '<span class="lr-time">' + lesson.minutes + " min</span>" +
-                  '<a class="lr-play" href="#/lesson/' + lesson.id + '" aria-label="Otwórz lekcję">' + WI("play") + "</a>" +
+                  '<a class="lr-play" href="#/lesson/' + lesson.id + L('" aria-label="Otwórz lekcję">', "\" aria-label=\"Open lesson\">") + WI("play") + "</a>" +
                 "</div>"
               );
             }).join("") +
@@ -615,8 +616,8 @@
 
       '<div class="quiz-banner">' +
         '<div class="qb-icon">' + WI("target") + "</div>" +
-        '<div class="qb-info"><strong>' + course.quiz.title + "</strong><span>" + questionsLabel(course.quiz.questions.length) + " · sprawdź, co zostało w głowie" + (best ? ' · <span class="qb-score">najlepszy wynik ' + best.correct + "/" + best.total + "</span>" : "") + "</span></div>" +
-        '<a class="btn btn--ghost btn--sm" href="#/quiz/' + course.id + '">' + (best ? "Popraw wynik" : "Zacznij quiz") + " " + WI("arrowRight") + "</a>" +
+        '<div class="qb-info"><strong>' + course.quiz.title + "</strong><span>" + questionsLabel(course.quiz.questions.length) + L(" · sprawdź, co zostało w głowie", " · check what's left in your head") + (best ? L(' · <span class="qb-score">najlepszy wynik ', " · <span class=\"qb-score\">best score ") + best.correct + "/" + best.total + "</span>" : "") + "</span></div>" +
+        '<a class="btn btn--ghost btn--sm" href="#/quiz/' + course.id + '">' + (best ? L("Popraw wynik", "Improve the score") : L("Zacznij quiz", "Start the quiz")) + " " + WI("arrowRight") + "</a>" +
       "</div>";
   }
 
@@ -648,8 +649,8 @@
       case "steps":
         return '<ol class="step-list">' + b.items.map((i) => "<li>" + i + "</li>").join("") + "</ol>";
       case "tip": return callout("tip", "bulb", b.title || "Pro tip", b.text);
-      case "warn": return callout("warn", "alert", "Częsty błąd", b.text);
-      case "note": return callout("note", "info", b.title || "Warto wiedzieć", b.text);
+      case "warn": return callout("warn", "alert", L("Częsty błąd", "A common error"), b.text);
+      case "note": return callout("note", "info", b.title || L("Warto wiedzieć", "Worth knowing"), b.text);
       case "keys":
         return '<div class="shortcut-table">' + b.items.map((item) => (
           '<div class="shortcut-row"><span>' + item[1] + '</span><div class="keys">' + renderKeys(item[0]) + "</div></div>"
@@ -666,7 +667,7 @@
       case "exercise":
         return (
           '<div class="exercise-box">' +
-            '<div class="ex-top"><span class="ex-badge">Ćwiczenie</span><span class="ex-badge" style="color:var(--warm);border-color:rgba(245,158,74,.3)">Visual Studio</span></div>' +
+            L('<div class="ex-top"><span class="ex-badge">Ćwiczenie</span><span class="ex-badge" style="color:var(--warm);border-color:rgba(245,158,74,.3)">Visual Studio</span></div>', "<div class=\"ex-top\"><span class=\"ex-badge\">Exercise</span><span class=\"ex-badge\" style=\"color:var(--warm);border-color:rgba(245,158,74,.3)\">Visual Studio</span></div>") +
             "<h3>" + b.title + "</h3>" +
             "<p>" + b.text + "</p>" +
             (b.checklist && b.checklist.length ? '<ul class="exercise-list">' + b.checklist.map((c) => '<li><span class="box"></span><span>' + c + "</span></li>").join("") + "</ul>" : "") +
@@ -698,16 +699,16 @@
     }
 
     setCrumbs([
-      { label: "Katalog", href: "#/courses" },
+      { label: L("Katalog", "Catalog"), href: "#/courses" },
       { label: course.title, href: "#/course/" + course.id },
       { label: lesson.title }
     ]);
-    document.title = lesson.title + " — VERTEX";
+    document.title = lesson.title + L(" — VERTEX", " - VERTEX");
 
     viewEl.innerHTML =
       '<div class="lesson-shell">' +
         '<div class="lesson-main">' +
-          '<div class="lesson-crumbs"><a href="#/courses">Katalog</a><span>/</span><a href="#/course/' + course.id + '">' + course.title + "</a><span>/</span><span>" + moduleTitle + "</span></div>" +
+          L('<div class="lesson-crumbs"><a href="#/courses">Katalog</a><span>/</span><a href="#/course/', "<div class=\"lesson-crumbs\"><a href=\"#/courses\">Catalog</a><span>/</span><a href=\"#/course/") + course.id + '">' + course.title + "</a><span>/</span><span>" + moduleTitle + "</span></div>" +
           '<div class="lesson-header">' +
             "<h1>" + lesson.title + "</h1>" +
             '<p class="lesson-sub">' + lesson.summary + "</p>" +
@@ -716,16 +717,16 @@
           '<div class="lesson-body">' + lesson.blocks.map(renderBlock).join("") + "</div>" +
           '<div class="lesson-footer">' +
             '<div class="lesson-nav">' +
-              (prev ? '<a href="#/lesson/' + prev.id + '">' + WI("arrowLeft") + " Poprzednia</a>" : "") +
-              (next ? '<a href="#/lesson/' + next.id + '">Następna ' + WI("arrowRight") + "</a>" : "") +
+              (prev ? '<a href="#/lesson/' + prev.id + '">' + WI("arrowLeft") + L(" Poprzednia</a>", " Previous</a>") : "") +
+              (next ? '<a href="#/lesson/' + next.id + L('">Następna ', "\">Next ") + WI("arrowRight") + "</a>" : "") +
             "</div>" +
-            '<button class="btn btn--primary complete-btn ' + (done ? "is-done" : "") + '" data-action="toggle-lesson" data-lesson="' + lesson.id + '">' + (done ? WI("check") + " Ukończona" : "Oznacz jako ukończoną") + "</button>" +
+            '<button class="btn btn--primary complete-btn ' + (done ? "is-done" : "") + '" data-action="toggle-lesson" data-lesson="' + lesson.id + '">' + (done ? WI("check") + L(" Ukończona", " Completed") : L("Oznacz jako ukończoną", "Mark complete")) + "</button>" +
           "</div>" +
         "</div>" +
 
         '<aside class="lesson-aside">' +
           '<div class="aside-card">' +
-            '<div class="ac-head"><span>Kurs</span><strong>' + stats.done + "/" + stats.total + "</strong></div>" +
+            L('<div class="ac-head"><span>Kurs</span><strong>', "<div class=\"ac-head\"><span>Course</span><strong>") + stats.done + "/" + stats.total + "</strong></div>" +
             '<div class="aside-lessons">' +
               course.lessonOrder.map((l, i) => (
                 '<a class="aside-lesson ' + (l.id === lesson.id ? "is-active " : "") + ' ' + (isDone(l.id) ? "is-done" : "") + '" href="#/lesson/' + l.id + '">' +
@@ -735,9 +736,9 @@
             "</div>" +
           "</div>" +
           '<div class="aside-card notes-card">' +
-            '<div class="ac-head"><span>Twoje notatki</span><strong>lokalnie</strong></div>' +
-            '<textarea data-role="notes" placeholder="Zapisuj skróty, ustawienia, własne wnioski…">' + esc(state.notes[lesson.id] || "") + "</textarea>" +
-            '<div class="notes-status"><span>Zapis automatyczny</span><span class="saved" data-role="saved">Zapisano</span></div>' +
+            L('<div class="ac-head"><span>Twoje notatki</span><strong>lokalnie</strong></div>', "<div class=\"ac-head\"><span>Your notes</span><strong>local</strong></div>") +
+            L('<textarea data-role="notes" placeholder="Zapisuj skróty, ustawienia, własne wnioski…">', "<textarea data-role=\"notes\" placeholder=\"Save shortcuts, settings, your own conclusions…\">") + esc(state.notes[lesson.id] || "") + "</textarea>" +
+            L('<div class="notes-status"><span>Zapis automatyczny</span><span class="saved" data-role="saved">Zapisano</span></div>', "<div class=\"notes-status\"><span>Auto-save</span><span class=\"saved\" data-role=\"saved\">Saved</span></div>") +
           "</div>" +
         "</aside>" +
       "</div>";
@@ -772,10 +773,10 @@
   let lastQuizAttempt = null;
 
   function quizResultLabel(pct) {
-    if (pct === 100) return "Bezbłędnie. Ten materiał masz w palcach.";
-    if (pct >= 75) return "Dobra robota. Zostało kilka drobnych luk.";
-    if (pct >= 50) return "Podstawa jest. Wróć do tematów, które sprawiły trudność.";
-    return "Spokojnie — to dopiero początek. Przeczytaj lekcje jeszcze raz i spróbuj ponownie.";
+    if (pct === 100) return L("Bezbłędnie. Ten materiał masz w palcach.", "Flawlessly. This material is in your fingertips.");
+    if (pct >= 75) return L("Dobra robota. Zostało kilka drobnych luk.", "Good job. There are a few small gaps left.");
+    if (pct >= 50) return L("Podstawa jest. Wróć do tematów, które sprawiły trudność.", "The basis is there. Go back to the topics that were difficult.");
+    return L("Spokojnie — to dopiero początek. Przeczytaj lekcje jeszcze raz i spróbuj ponownie.", "Don't worry — this is just the beginning. Read the lessons again and try again.");
   }
 
   function renderQuiz(param) {
@@ -784,11 +785,11 @@
     const quiz = course.quiz;
     const answered = lastQuizAttempt && lastQuizAttempt.courseId === course.id;
     setCrumbs([
-      { label: "Katalog", href: "#/courses" },
+      { label: L("Katalog", "Catalog"), href: "#/courses" },
       { label: course.title, href: "#/course/" + course.id },
       { label: "Quiz" }
     ]);
-    document.title = "Quiz — " + course.title + " — VERTEX";
+    document.title = L("Quiz — ", "Quiz - ") + course.title + L(" — VERTEX", " - VERTEX");
 
     if (answered) {
       const answers = lastQuizAttempt.answers;
@@ -799,23 +800,23 @@
 
       viewEl.innerHTML =
         '<div class="quiz-shell">' +
-          '<div class="lesson-crumbs"><a href="#/course/' + course.id + '">' + course.title + '</a><span>/</span><span>Wynik quizu</span></div>' +
+          '<div class="lesson-crumbs"><a href="#/course/' + course.id + '">' + course.title + L('</a><span>/</span><span>Wynik quizu</span></div>', "</a><span>/</span><span>Quiz result</span></div>") +
           '<div class="quiz-result">' +
             '<div class="eyebrow" style="justify-content:center;margin-bottom:18px">' + quiz.title + "</div>" +
             '<div class="qr-score">' + correct + "<span>/" + quiz.questions.length + "</span></div>" +
-            "<h2>" + (pct >= 75 ? "Mocny wynik." : pct >= 50 ? "Jest dobrze." : "Jeszcze raz.") + "</h2>" +
-            "<p>" + quizResultLabel(pct) + " Najlepszy wynik: " + (best ? best.correct + "/" + best.total : correct + "/" + quiz.questions.length) + " · +" + correct * 15 + " XP w tej próbie.</p>" +
+            "<h2>" + (pct >= 75 ? L("Mocny wynik.", "Strong result.") : pct >= 50 ? L("Jest dobrze.", "It's good.") : L("Jeszcze raz.", "Once again.")) + "</h2>" +
+            "<p>" + quizResultLabel(pct) + L(" Najlepszy wynik: ", " Highest score: ") + (best ? best.correct + "/" + best.total : correct + "/" + quiz.questions.length) + " · +" + correct * 15 + L(" XP w tej próbie.</p>", " XP in this attempt.</p>") +
             '<div class="qr-actions">' +
-              '<button class="btn btn--primary" data-action="quiz-retry">Spróbuj ponownie</button>' +
-              '<a class="btn btn--ghost" href="#/course/' + course.id + '">Wróć do kursu</a>' +
+              L('<button class="btn btn--primary" data-action="quiz-retry">Spróbuj ponownie</button>', "<button class=\"btn btn--primary\" data-action=\"quiz-retry\">Try again</button>") +
+              '<a class="btn btn--ghost" href="#/course/' + course.id + L('">Wróć do kursu</a>', "\">Back to course</a>") +
             "</div>" +
           "</div>" +
-          '<div style="margin-top:28px"><div class="catalog-section-head"><h2>Przegląd odpowiedzi</h2><span class="line"></span><span class="n">' + correct + " / " + quiz.questions.length + "</span></div>" +
+          L('<div style="margin-top:28px"><div class="catalog-section-head"><h2>Przegląd odpowiedzi</h2><span class="line"></span><span class="n">', "<div style=\"margin-top:28px\"><div class=\"catalog-section-head\"><h2>Answer overview</h2><span class=\"line\"></span><span class=\"n\">") + correct + " / " + quiz.questions.length + "</span></div>" +
             quiz.questions.map((q, qi) => {
               const chosen = answers[qi];
               return (
                 '<div class="quiz-question">' +
-                  '<div class="qq-num">Pytanie ' + pad2(qi + 1) + " · " + (chosen === q.answer ? '<span style="color:var(--mint)">poprawna</span>' : '<span style="color:var(--red)">błędna</span>') + "</div>" +
+                  L('<div class="qq-num">Pytanie ', "<div class=\"qq-num\">Question ") + pad2(qi + 1) + " · " + (chosen === q.answer ? L('<span style="color:var(--mint)">poprawna</span>', "<span style=\"color:var(--mint)\">correct</span>") : L('<span style="color:var(--red)">błędna</span>', "<span style=\"color:var(--red)\">incorrect</span>")) + "</div>" +
                   "<h3>" + q.q + "</h3>" +
                   '<div class="quiz-options">' +
                     q.options.map((opt, oi) => {
@@ -825,7 +826,7 @@
                       return '<div class="quiz-option ' + cls + '"><span class="qo-mark">' + String.fromCharCode(65 + oi) + "</span><span>" + opt + "</span></div>";
                     }).join("") +
                   "</div>" +
-                  '<div class="quiz-explain"><strong>Dlaczego:</strong> ' + q.explain + "</div>" +
+                  L('<div class="quiz-explain"><strong>Dlaczego:</strong> ', "<div class=\"quiz-explain\"><strong>Why:</strong> ") + q.explain + "</div>" +
                 "</div>"
               );
             }).join("") +
@@ -838,15 +839,15 @@
       '<div class="quiz-shell">' +
         '<div class="lesson-crumbs"><a href="#/course/' + course.id + '">' + course.title + '</a><span>/</span><span>Quiz</span></div>' +
         '<div class="page-head" style="margin-bottom:20px">' +
-          '<div><div class="eyebrow" style="margin-bottom:12px">Sprawdzenie wiedzy</div>' +
+          L('<div><div class="eyebrow" style="margin-bottom:12px">Sprawdzenie wiedzy</div>', "<div><div class=\"eyebrow\" style=\"margin-bottom:12px\">Knowledge Check</div>") +
           "<h1>" + quiz.title + "</h1>" +
-          "<p>" + questionsLabel(quiz.questions.length) + " · jedna poprawna odpowiedź · bez limitu czasu. Możesz wracać do quizu wielokrotnie.</p></div>" +
+          "<p>" + questionsLabel(quiz.questions.length) + L(" · jedna poprawna odpowiedź · bez limitu czasu. Możesz wracać do quizu wielokrotnie.</p></div>", " · one correct answer · no time limit. You can return to the quiz multiple times.</p></div>") +
         "</div>" +
         '<div class="quiz-progress-bar"><span data-role="qbar" style="width:0%"></span></div>' +
         '<form id="quizForm" data-course="' + course.id + '">' +
           quiz.questions.map((q, qi) => (
             '<div class="quiz-question">' +
-              '<div class="qq-num">Pytanie ' + pad2(qi + 1) + " z " + pad2(quiz.questions.length) + "</div>" +
+              L('<div class="qq-num">Pytanie ', "<div class=\"qq-num\">Question ") + pad2(qi + 1) + L(" z ", " of ") + pad2(quiz.questions.length) + "</div>" +
               "<h3>" + q.q + "</h3>" +
               '<div class="quiz-options">' +
                 q.options.map((opt, oi) => (
@@ -856,8 +857,8 @@
             "</div>"
           )).join("") +
           '<div class="quiz-actions">' +
-            '<span class="qa-count" data-role="qcount">0 / ' + quiz.questions.length + " odpowiedzi</span>" +
-            '<button type="submit" class="btn btn--primary">Sprawdź odpowiedzi ' + WI("arrowRight") + "</button>" +
+            '<span class="qa-count" data-role="qcount">0 / ' + quiz.questions.length + L(" odpowiedzi</span>", " replies</span>") +
+            L('<button type="submit" class="btn btn--primary">Sprawdź odpowiedzi ', "<button type=\"submit\" class=\"btn btn--primary\">Check answers ") + WI("arrowRight") + "</button>" +
           "</div>" +
         "</form>" +
       "</div>";
@@ -868,7 +869,7 @@
     form.addEventListener("change", () => {
       const n = quiz.questions.filter((_, i) => form.querySelector('input[name="q' + i + '"]:checked')).length;
       bar.style.width = Math.round((n / quiz.questions.length) * 100) + "%";
-      count.textContent = n + " / " + quiz.questions.length + " odpowiedzi";
+      count.textContent = n + " / " + quiz.questions.length + L(" odpowiedzi", " answered");
     });
 
     form.addEventListener("submit", (e) => {
@@ -880,7 +881,7 @@
       });
       const missing = answers.indexOf(null);
       if (missing !== -1) {
-        toast("Odpowiedz na wszystkie pytania.");
+        toast(L("Odpowiedz na wszystkie pytania.", "Answer all questions."));
         const target = form.querySelectorAll(".quiz-question")[missing];
         if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
@@ -900,7 +901,7 @@
       saveState();
       updateChrome();
       celebrate(beforeAch, beforeLvl);
-      toast("Quiz ukończony · " + correct + "/" + quiz.questions.length + " · +" + correct * 15 + " XP");
+      toast(L("Quiz ukończony · ", "Quiz Complete · ") + correct + "/" + quiz.questions.length + " · +" + correct * 15 + " XP");
       lastQuizAttempt = { courseId: course.id, answers: answers };
       renderQuiz(course.id);
       window.scrollTo(0, 0);
@@ -911,82 +912,82 @@
      ŚCIĄGAWKA
      ============================================================ */
   function renderCheatsheet() {
-    setCrumbs([{ label: "Ściągawka" }]);
+    setCrumbs([{ label: L("Ściągawka", "Cheat Sheet") }]);
     viewEl.innerHTML =
       '<div class="page-head">' +
-        "<div><div class=\"eyebrow\" style=\"margin-bottom:14px\">Referencja</div>" +
-        "<h1>Ściągawka <em>DirectX.</em></h1>" +
-        "<p>Najważniejsze pojęcia, formaty i etapy pipeline'u w jednym miejscu. To materiał do czytania i notowania — kod piszesz i uruchamiasz w Visual Studio.</p></div>" +
+        L("<div><div class=\"eyebrow\" style=\"margin-bottom:14px\">Referencja</div>", "<div><div class=\"eyebrow\" style=\"margin-bottom:14px\">Reference</div>") +
+        L("<h1>Ściągawka <em>DirectX.</em></h1>", "<h1><em>DirectX cheat sheet.</em></h1>") +
+        L("<p>Najważniejsze pojęcia, formaty i etapy pipeline'u w jednym miejscu. To materiał do czytania i notowania — kod piszesz i uruchamiasz w Visual Studio.</p></div>", "<p>The most important concepts, formats and pipeline stages in one place. It's material for reading and taking notes — you write the code and run it in Visual Studio.</p></div>") +
       "</div>" +
 
       '<div class="cheat-grid">' +
         '<div class="panel">' +
-          '<div class="panel-head"><h3>Pipeline graficzny</h3><span class="panel-link">kolejność</span></div>' +
+          L('<div class="panel-head"><h3>Pipeline graficzny</h3><span class="panel-link">kolejność</span></div>', "<div class=\"panel-head\"><h3>Graphic pipeline</h3><span class=\"panel-link\">order</span></div>") +
           '<div class="panel-body"><ol class="step-list">' +
-            "<li><strong>Input Assembler</strong> — czyta bufory wierzchołków i indeksów.</li>" +
-            "<li><strong>Vertex Shader</strong> — pozycja do clip space, normalne, UV.</li>" +
-            "<li><strong>Rasterizer</strong> — trójkąty na fragmenty, culling, viewport.</li>" +
-            "<li><strong>Pixel Shader</strong> — kolor, światło, tekstury.</li>" +
-            "<li><strong>Output Merger</strong> — blend, głębia, render target.</li>" +
+            L("<li><strong>Input Assembler</strong> — czyta bufory wierzchołków i indeksów.</li>", "<li><strong>Input Assembler</strong> — reads vertex and index buffers.</li>") +
+            L("<li><strong>Vertex Shader</strong> — pozycja do clip space, normalne, UV.</li>", "<li><strong>Vertex Shader</strong> — position for clip space, normal, UV.</li>") +
+            L("<li><strong>Rasterizer</strong> — trójkąty na fragmenty, culling, viewport.</li>", "<li><strong>Rasterizer</strong> — triangles into fragments, culling, viewport.</li>") +
+            L("<li><strong>Pixel Shader</strong> — kolor, światło, tekstury.</li>", "<li><strong>Pixel Shader</strong> — color, light, textures.</li>") +
+            L("<li><strong>Output Merger</strong> — blend, głębia, render target.</li>", "<li><strong>Output Merger</strong> — blend, depth, render target.</li>") +
           "</ol></div>" +
         "</div>" +
 
         '<div class="panel">' +
-          '<div class="panel-head"><h3>Formaty, które warto znać</h3><span class="panel-link">DXGI</span></div>' +
+          L('<div class="panel-head"><h3>Formaty, które warto znać</h3><span class="panel-link">DXGI</span></div>', "<div class=\"panel-head\"><h3>Formats you should know</h3><span class=\"panel-link\">DXGI</span></div>") +
           '<div class="panel-body"><div class="shortcut-table">' +
-            '<div class="shortcut-row"><span>R8G8B8A8_UNORM</span><div class="keys">dane liniowe</div></div>' +
+            L('<div class="shortcut-row"><span>R8G8B8A8_UNORM</span><div class="keys">dane liniowe</div></div>', "<div class=\"shortcut-row\"><span>R8G8B8A8_UNORM</span><div class=\"keys\">linear data</div></div>") +
             '<div class="shortcut-row"><span>R8G8B8A8_UNORM_SRGB</span><div class="keys">albedo</div></div>' +
             '<div class="shortcut-row"><span>R16G16B16A16_FLOAT</span><div class="keys">HDR</div></div>' +
-            '<div class="shortcut-row"><span>D32_FLOAT</span><div class="keys">głębia</div></div>' +
-            '<div class="shortcut-row"><span>BC7</span><div class="keys">kolor</div></div>' +
-            '<div class="shortcut-row"><span>BC5</span><div class="keys">normalne</div></div>' +
+            L('<div class="shortcut-row"><span>D32_FLOAT</span><div class="keys">głębia</div></div>', "<div class=\"shortcut-row\"><span>D32_FLOAT</span><div class=\"keys\">depth</div></div>") +
+            L('<div class="shortcut-row"><span>BC7</span><div class="keys">kolor</div></div>', "<div class=\"shortcut-row\"><span>BC7</span><div class=\"keys\">color</div></div>") +
+            L('<div class="shortcut-row"><span>BC5</span><div class="keys">normalne</div></div>', "<div class=\"shortcut-row\"><span>BC5</span><div class=\"keys\">normal</div></div>") +
           "</div></div>" +
         "</div>" +
 
         '<div class="panel">' +
-          '<div class="panel-head"><h3>HRESULT i COM</h3><span class="panel-link">C++</span></div>' +
+          L('<div class="panel-head"><h3>HRESULT i COM</h3><span class="panel-link">C++</span></div>', "<div class=\"panel-head\"><h3>HRESULT and COM</h3><span class=\"panel-link\">C++</span></div>") +
           '<div class="panel-body"><ul class="clean-list">' +
-            "<li><code>S_OK</code> — sukces; sprawdzaj przez <code>SUCCEEDED(hr)</code>.</li>" +
-            "<li><code>FAILED(hr)</code> — błąd; loguj plik, linię i kod.</li>" +
-            "<li><code>DXGI_ERROR_DEVICE_REMOVED</code> — odtwórz device i zasoby.</li>" +
-            "<li><code>ComPtr</code> — automatyczne zwalnianie referencji COM.</li>" +
-            "<li>Zwalniaj w odwrotnej kolejności do tworzenia.</li>" +
+            L("<li><code>S_OK</code> — sukces; sprawdzaj przez <code>SUCCEEDED(hr)</code>.</li>", "<li><code>S_OK</code> — success; check with <code>SUCCEEDED(hr)</code>.</li>") +
+            L("<li><code>FAILED(hr)</code> — błąd; loguj plik, linię i kod.</li>", "<li><code>FAILED(hr)</code> — error; log file, line and code.</li>") +
+            L("<li><code>DXGI_ERROR_DEVICE_REMOVED</code> — odtwórz device i zasoby.</li>", "<li><code>DXGI_ERROR_DEVICE_REMOVED</code> — restore device and resources.</li>") +
+            L("<li><code>ComPtr</code> — automatyczne zwalnianie referencji COM.</li>", "<li><code>ComPtr</code> — automatic release of COM references.</li>") +
+            L("<li>Zwalniaj w odwrotnej kolejności do tworzenia.</li>", "<li>Release in the reverse order of creation.</li>") +
           "</ul></div>" +
         "</div>" +
 
         '<div class="panel">' +
-          '<div class="panel-head"><h3>Stany zasobów D3D12</h3><span class="panel-link">bariery</span></div>' +
+          L('<div class="panel-head"><h3>Stany zasobów D3D12</h3><span class="panel-link">bariery</span></div>', "<div class=\"panel-head\"><h3>D3D12 resource states</h3><span class=\"panel-link\">barriers</span></div>") +
           '<div class="panel-body"><ul class="clean-list">' +
-            "<li><code>COMMON</code> — elastyczny stan domyślny.</li>" +
-            "<li><code>RENDER_TARGET</code> — zapis koloru.</li>" +
-            "<li><code>DEPTH_WRITE</code> / <code>DEPTH_READ</code> — głębia.</li>" +
-            "<li><code>PIXEL_SHADER_RESOURCE</code> — tekstura w PS.</li>" +
+            L("<li><code>COMMON</code> — elastyczny stan domyślny.</li>", "<li><code>COMMON</code> — flexible default state.</li>") +
+            L("<li><code>RENDER_TARGET</code> — zapis koloru.</li>", "<li><code>RENDER_TARGET</code> — save color.</li>") +
+            L("<li><code>DEPTH_WRITE</code> / <code>DEPTH_READ</code> — głębia.</li>", "<li><code>DEPTH_WRITE</code> / <code>DEPTH_READ</code> — depth.</li>") +
+            L("<li><code>PIXEL_SHADER_RESOURCE</code> — tekstura w PS.</li>", "<li><code>PIXEL_SHADER_RESOURCE</code> — PS texture.</li>") +
             "<li><code>COPY_DEST</code> / <code>COPY_SOURCE</code> — transfer.</li>" +
-            "<li><code>PRESENT</code> — gotowe do prezentacji.</li>" +
+            L("<li><code>PRESENT</code> — gotowe do prezentacji.</li>", "<li><code>PRESENT</code> — ready for presentation.</li>") +
           "</ul></div>" +
         "</div>" +
 
         '<div class="panel">' +
-          '<div class="panel-head"><h3>Debug checklist</h3><span class="panel-link">zanim zgadniesz</span></div>' +
+          L('<div class="panel-head"><h3>Debug checklist</h3><span class="panel-link">zanim zgadniesz</span></div>', "<div class=\"panel-head\"><h3>Debug checklist</h3><span class=\"panel-link\">before you guess</span></div>") +
           '<div class="panel-body"><ul class="clean-list">' +
-            "<li>Włącz debug layer i czytaj Output.</li>" +
-            "<li>Sprawdź HRESULT każdego wywołania.</li>" +
-            "<li>Zweryfikuj input layout i semantyki HLSL.</li>" +
-            "<li>Ustaw viewport po resize.</li>" +
-            "<li>Sprawdź bariery przed użyciem zasobu.</li>" +
-            "<li>Zbuduj PSO po zmianie formatów.</li>" +
+            L("<li>Włącz debug layer i czytaj Output.</li>", "<li>Enable debug layer and read Output.</li>") +
+            L("<li>Sprawdź HRESULT każdego wywołania.</li>", "<li>Check the HRESULT of each call.</li>") +
+            L("<li>Zweryfikuj input layout i semantyki HLSL.</li>", "<li>Verify input layout and HLSL semantics.</li>") +
+            L("<li>Ustaw viewport po resize.</li>", "<li>Set viewport after resize.</li>") +
+            L("<li>Sprawdź bariery przed użyciem zasobu.</li>", "<li>Check for barriers before using the resource.</li>") +
+            L("<li>Zbuduj PSO po zmianie formatów.</li>", "<li>Build PSO after changing formats.</li>") +
           "</ul></div>" +
         "</div>" +
 
         '<div class="panel">' +
-          '<div class="panel-head"><h3>Słownik</h3><span class="panel-link">pojęcia</span></div>' +
+          L('<div class="panel-head"><h3>Słownik</h3><span class="panel-link">pojęcia</span></div>', "<div class=\"panel-head\"><h3>Dictionary</h3><span class=\"panel-link\">concepts</span></div>") +
           '<div class="panel-body"><ul class="clean-list">' +
-            "<li><strong>Device</strong> — fabryka zasobów.</li>" +
-            "<li><strong>Swap chain</strong> — bufory prezentacji.</li>" +
-            "<li><strong>PSO</strong> — zamrożony stan pipeline'u.</li>" +
-            "<li><strong>Root signature</strong> — umowa o parametry shaderów.</li>" +
-            "<li><strong>BLAS / TLAS</strong> — struktury przyspieszające promienie.</li>" +
-            "<li><strong>Denoiser</strong> — redukcja szumu ray tracingu.</li>" +
+            L("<li><strong>Device</strong> — fabryka zasobów.</li>", "<li><strong>Device</strong> — resource factory.</li>") +
+            L("<li><strong>Swap chain</strong> — bufory prezentacji.</li>", "<li><strong>Swap chain</strong> — presentation buffers.</li>") +
+            L("<li><strong>PSO</strong> — zamrożony stan pipeline'u.</li>", "<li><strong>PSO</strong> — frozen pipeline state.</li>") +
+            L("<li><strong>Root signature</strong> — umowa o parametry shaderów.</li>", "<li><strong>Root signature</strong> — shader parameter agreement.</li>") +
+            L("<li><strong>BLAS / TLAS</strong> — struktury przyspieszające promienie.</li>", "<li><strong>BLAS / TLAS</strong> — structures that accelerate rays.</li>") +
+            L("<li><strong>Denoiser</strong> — redukcja szumu ray tracingu.</li>", "<li><strong>Denoiser</strong> — ray tracing noise reduction.</li>") +
           "</ul></div>" +
         "</div>" +
       "</div>";
@@ -996,21 +997,21 @@
      ODZNAKI
      ============================================================ */
   function renderBadges() {
-    setCrumbs([{ label: "Odznaki" }]);
+    setCrumbs([{ label: L("Odznaki", "Badges") }]);
     const xp = computeXP();
     const lvl = levelInfo(xp);
     const unlocked = D.achievements.filter((a) => isUnlocked(a));
 
     viewEl.innerHTML =
       '<div class="page-head">' +
-        "<div><div class=\"eyebrow\" style=\"margin-bottom:14px\">Postęp</div>" +
-        "<h1>Odznaki i <em>poziomy.</em></h1>" +
-        "<p>Postęp zapisuje się lokalnie w przeglądarce. Wracasz w każdej chwili — na tym samym urządzeniu.</p></div>" +
-        '<div class="head-actions"><span class="chip">' + unlocked.length + " / " + D.achievements.length + " odznak</span></div>" +
+        L("<div><div class=\"eyebrow\" style=\"margin-bottom:14px\">Postęp</div>", "<div><div class=\"eyebrow\" style=\"margin-bottom:14px\">Progress</div>") +
+        L("<h1>Odznaki i <em>poziomy.</em></h1>", "<h1>Badges and <em>levels.</em></h1>") +
+        L("<p>Postęp zapisuje się lokalnie w przeglądarce. Wracasz w każdej chwili — na tym samym urządzeniu.</p></div>", "<p>Progress is saved locally in the browser. Come back anytime — on the same device.</p></div>") +
+        '<div class="head-actions"><span class="chip">' + unlocked.length + " / " + D.achievements.length + L(" odznak</span></div>", " badges</span></div>") +
       "</div>" +
 
       '<div class="panel" style="margin-bottom:22px">' +
-        '<div class="panel-head"><h3>Drabinka poziomów</h3><span class="panel-link">' + xp + " XP</span></div>" +
+        L('<div class="panel-head"><h3>Drabinka poziomów</h3><span class="panel-link">', "<div class=\"panel-head\"><h3>Level Ladder</h3><span class=\"panel-link\">") + xp + " XP</span></div>" +
         '<div class="panel-body"><div class="level-ladder">' +
           LEVELS.map((l, i) => {
             const reached = xp >= l.min;
@@ -1033,7 +1034,7 @@
               '<div class="badge-icon">' + WI(open ? a.icon : "lock") + "</div>" +
               "<h3>" + a.title + "</h3>" +
               "<p>" + a.desc + "</p>" +
-              '<div class="badge-state">' + (open ? WI("check") + " Zdobyta" : "Do zdobycia") + "</div>" +
+              '<div class="badge-state">' + (open ? WI("check") + L(" Zdobyta", " Earned") : L("Do zdobycia", "Obtainable")) + "</div>" +
             "</div>"
           );
         }).join("") +
@@ -1044,11 +1045,11 @@
      ROUTER
      ============================================================ */
   function renderNotFound() {
-    setCrumbs([{ label: "Nie znaleziono" }]);
+    setCrumbs([{ label: L("Nie znaleziono", "Not found") }]);
     viewEl.innerHTML =
       '<div class="empty-state" style="margin-top:60px">' + WI("compass") +
-        "<h3>Ten plik jeszcze nie istnieje</h3><p>Wygląda na to, że adres prowadzi donikąd. Wróć do panelu nauki.</p>" +
-        '<a class="btn btn--primary" href="#/dashboard">Wróć do dashboardu</a>' +
+        L("<h3>Ten plik jeszcze nie istnieje</h3><p>Wygląda na to, że adres prowadzi donikąd. Wróć do panelu nauki.</p>", "<h3>This file does not exist yet</h3><p>The address appears to lead nowhere. Return to the learning panel.</p>") +
+        L('<a class="btn btn--primary" href="#/dashboard">Wróć do dashboardu</a>', "<a class=\"btn btn--primary\" href=\"#/dashboard\">Go back to dashboard</a>") +
       "</div>";
   }
 
@@ -1086,18 +1087,18 @@
     updateChrome();
 
     const staticTitles = {
-      dashboard: "Panel nauki — VERTEX",
-      courses: "Katalog kursów — VERTEX",
-      cheatsheet: "Ściągawka — VERTEX",
-      badges: "Odznaki — VERTEX"
+      dashboard: L("Panel nauki — VERTEX", "Learning Panel — VERTEX"),
+      courses: L("Katalog kursów — VERTEX", "Course Catalog — VERTEX"),
+      cheatsheet: L("Ściągawka — VERTEX", "Cheat Sheet — VERTEX"),
+      badges: L("Odznaki — VERTEX", "Badges — VERTEX")
     };
     if (staticTitles[route.view]) {
       document.title = staticTitles[route.view];
     } else if (route.view === "path") {
       const path = pathById[route.param];
-      document.title = path ? path.title + " — ścieżka — VERTEX" : "Nie znaleziono — VERTEX";
+      document.title = path ? path.title + L(" — ścieżka — VERTEX", " - path — VERTEX") : L("Nie znaleziono — VERTEX", "Not found — VERTEX");
     } else if (!/^(course|lesson|quiz)$/.test(route.view)) {
-      document.title = "Nie znaleziono — VERTEX";
+      document.title = L("Nie znaleziono — VERTEX", "Not found — VERTEX");
     }
 
     if (preserveScroll) {
@@ -1126,10 +1127,10 @@
     }
     saveState();
     toast(nowDone
-      ? "+" + lesson.xp + " XP · Ukończono: <strong>" + lesson.title + "</strong>"
-      : "Cofnięto ukończenie lekcji");
+      ? "+" + lesson.xp + L(" XP · Ukończono: <strong>", " XP · Completed: <strong>") + lesson.title + "</strong>"
+      : L("Cofnięto ukończenie lekcji", "Lesson completion undone"));
     if (nowDone && courseStats(course).done === course.lessonOrder.length) {
-      setTimeout(() => toast("Kurs ukończony: <strong>" + course.title + "</strong>"), 520);
+      setTimeout(() => toast(L("Kurs ukończony: <strong>", "Course completed: <strong>") + course.title + "</strong>"), 520);
     }
     updateChrome();
     celebrate(beforeAch, beforeLvl);
@@ -1191,14 +1192,14 @@
     D.courses.forEach((c) => {
       const hay = norm(c.title + " " + c.subtitle + " " + c.level);
       if (!q || hay.indexOf(q) !== -1) {
-        items.push({ kind: "Kurs", label: c.title, meta: c.level + " · " + lessonsLabel(c.lessonOrder.length), href: "#/course/" + c.id, icon: "book" });
+        items.push({ kind: L("Kurs", "Course"), label: c.title, meta: c.level + " · " + lessonsLabel(c.lessonOrder.length), href: "#/course/" + c.id, icon: "book" });
       }
     });
     allLessons.forEach((l) => {
       const course = courseById[l.courseId];
       const hay = norm(l.title + " " + l.summary + " " + course.title);
       if (!q || hay.indexOf(q) !== -1) {
-        items.push({ kind: "Lekcja", label: l.title, meta: course.title + " · " + l.minutes + " min", href: "#/lesson/" + l.id, icon: "play" });
+        items.push({ kind: L("Lekcja", "Lesson"), label: l.title, meta: course.title + " · " + l.minutes + " min", href: "#/lesson/" + l.id, icon: "play" });
       }
     });
     return items.slice(0, 18);
@@ -1208,7 +1209,7 @@
     paletteItems = buildPalette(query);
     paletteIndex = 0;
     if (!paletteItems.length) {
-      paletteResults.innerHTML = '<div class="palette-empty">Brak wyników. Spróbuj „shader”, „tekstury” albo „ray tracing”.</div>';
+      paletteResults.innerHTML = L('<div class="palette-empty">Brak wyników. Spróbuj „shader”, „tekstury” albo „ray tracing”.</div>', "<div class=\"palette-empty\">No results. Try 'shader', 'texture' or 'ray tracing'.</div>");
       return;
     }
     paletteResults.innerHTML = paletteItems.map((item, i) => (
